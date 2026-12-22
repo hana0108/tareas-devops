@@ -1,6 +1,6 @@
 # Sistema de gestión de tareas: API REST con Python, Docker, Kubernetes, Terraform y CI/CD
 
-![CI](https://github.com/USUARIO/tareas-devops/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/hana0108/tareas-devops/actions/workflows/ci.yml/badge.svg)
 
 API REST (FastAPI + PostgreSQL) usada como proyecto de aprendizaje DevOps: se empaqueta en contenedores con Docker,
 se despliega en Kubernetes (kind), el clúster local se crea con Terraform y todo el ciclo
@@ -111,7 +111,7 @@ Ver [`docs/problemas-y-soluciones.md`](docs/problemas-y-soluciones.md).
 ## Reproducir el proyecto desde cero
 
 1. Instalar herramientas (WSL2, Docker Desktop, kubectl, kind, Terraform).
-2. `git clone git@github.com:USUARIO/tareas-devops.git && cd tareas-devops`
+2. `git clone git@github.com:hana0108/tareas-devops.git && cd tareas-devops`
 3. Ejecutar las pruebas (sección *Pruebas*).
 4. Levantar con Docker Compose (sección *Ejecución rápida*) y ejecutar `./scripts/smoke_test.sh`.
 5. Crear el clúster con Terraform y desplegar con `scripts/desplegar_local.sh`.
