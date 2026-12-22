@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Secretos: NUNCA se suben al repositorio
+.env
+.env.*
+!.env.example
+k8s/secret.yaml
+
+# Terraform: el estado puede contener datos sensibles
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/crash.log
+terraform/*.tfvars
+terraform/tfplan
+
+# Credenciales y configuraciones de acceso a Kubernetes
+terraform/tareas-config

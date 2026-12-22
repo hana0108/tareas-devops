@@ -1,0 +1,15 @@
+# Ejercicio de aprendizaje: un Pod "suelto" (sin Deployment).
+# No forma parte del despliegue del proyecto.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-demo
+  namespace: default
+  labels:
+    app: pod-demo
+spec:
+  containers:
+    - name: web
+      image: nginx:stable
+      ports:
+        - containerPort: 80

@@ -1,0 +1,60 @@
+name: CD local (runner propio)
+
+# Se ejecuta SOLO cuando el workflow "CI" termina correctamente en main.
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Evita dos despliegues simultáneos sobre el mismo clúster.
+concurrency:
+  group: deploy-local
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    name: Desplegar en el clúster kind local
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    # Este job corre en TU máquina (runner propio con la etiqueta kind-local).
+    runs-on: [self-hosted, linux, kind-local]
+    env:
+      CONTEXT: kind-tareas
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Calcular la imagen a desplegar
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          SHA="${{ github.event.workflow_run.head_sha }}"
+          echo "IMAGE=ghcr.io/${OWNER}/tareas-api:sha-${SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Actualizar el Deployment
+        run: |
+          kubectl --context "$CONTEXT" -n tareas set image deployment/api api="$IMAGE"
+          kubectl --context "$CONTEXT" -n tareas annotate deployment/api \
+            kubernetes.io/change-cause="CD: $IMAGE" --overwrite
+
+      - name: Esperar a que el despliegue termine
+        run: kubectl --context "$CONTEXT" -n tareas rollout status deployment/api --timeout=180s
+
+      - name: Prueba de humo
+        run: |
+          kubectl --context "$CONTEXT" -n tareas port-forward svc/api 18000:80 > /tmp/pf-cd.log 2>&1 &
+          PF=$!
+          trap 'kill $PF' EXIT
+          for _ in $(seq 1 20); do curl -fs http://localhost:18000/salud > /dev/null && break; sleep 1; done
+          ./scripts/smoke_test.sh http://localhost:18000
+
+      - name: Volver a la versión anterior si algo falló
+        if: failure()
+        run: |
+          kubectl --context "$CONTEXT" -n tareas rollout undo deployment/api
+          kubectl --context "$CONTEXT" -n tareas rollout status deployment/api --timeout=180s
